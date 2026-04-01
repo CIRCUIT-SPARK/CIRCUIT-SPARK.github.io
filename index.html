@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digispark ATtiny85 — Circuit & Spark</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a0f1e;
+  --blue:#1a3a6e;
+  --accent:#2e9cff;
+  --accent2:#00d4ff;
+  --gold:#f5c542;
+  --white:#f0f6ff;
+  --muted:#8ba3c0;
+  --card:#111827;
+  --card2:#0d1526;
+  --border:#1e3560;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:var(--navy);
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+}
+
+/* ── GRID BACKGROUND ── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(46,156,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46,156,255,0.04) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── GLOW ORBS ── */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.orb1{width:500px;height:500px;background:rgba(46,156,255,0.12);top:-100px;right:-100px;}
+.orb2{width:400px;height:400px;background:rgba(0,212,255,0.07);bottom:100px;left:-100px;}
+
+/* ── WRAPPER ── */
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:40px 24px 80px;}
+
+/* ── BADGE ── */
+.badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;animation:fadeUp 0.5s ease both;}
+.badge{
+  font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;
+  padding:5px 12px;border-radius:20px;text-transform:uppercase;
+}
+.badge-new{background:rgba(46,156,255,0.15);color:var(--accent);border:1px solid rgba(46,156,255,0.3);}
+.badge-ex{background:rgba(245,197,66,0.12);color:var(--gold);border:1px solid rgba(245,197,66,0.3);}
+.badge-sw{background:rgba(0,212,255,0.1);color:var(--accent2);border:1px solid rgba(0,212,255,0.25);}
+
+/* ── TITLE BLOCK ── */
+.hero{animation:fadeUp 0.5s 0.1s ease both;}
+.hero-eyebrow{
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;
+  color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;
+}
+.hero-title{
+  font-family:'Rajdhani',sans-serif;font-size:clamp(32px,6vw,52px);font-weight:700;
+  line-height:1.1;color:var(--white);
+}
+.hero-title span{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{margin-top:14px;font-size:15px;color:var(--muted);line-height:1.7;max-width:600px;}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:32px 0;}
+
+/* ── PRICE STRIP ── */
+.price-strip{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(46,156,255,0.1),rgba(0,212,255,0.05));
+  border:1px solid var(--border);border-radius:14px;padding:20px 24px;
+  animation:fadeUp 0.5s 0.2s ease both;
+}
+.price-main{font-family:'Rajdhani',sans-serif;font-size:42px;font-weight:700;color:var(--gold);}
+.price-range{font-size:13px;color:var(--muted);margin-top:2px;}
+.price-tags{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.ptag{font-size:12px;padding:6px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);}
+
+/* ── SECTION HEADER ── */
+.sec-head{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── INCLUDED BOX ── */
+.included{
+  background:var(--card2);border:1px solid var(--border);border-radius:14px;
+  padding:22px 24px;margin-bottom:28px;animation:fadeUp 0.5s 0.3s ease both;
+}
+.inc-item{
+  display:flex;align-items:flex-start;gap:14px;padding:10px 0;
+  border-bottom:1px solid rgba(30,53,96,0.5);
+}
+.inc-item:last-child{border-bottom:none;}
+.inc-icon{font-size:20px;min-width:28px;margin-top:1px;}
+.inc-name{font-weight:500;font-size:15px;color:var(--white);}
+.inc-note{font-size:13px;color:var(--muted);margin-top:3px;}
+
+/* ── SPECS GRID ── */
+.specs-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;
+  margin-bottom:28px;animation:fadeUp 0.5s 0.35s ease both;
+}
+.spec-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px;position:relative;overflow:hidden;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.spec-card:hover{border-color:rgba(46,156,255,0.4);transform:translateY(-2px);}
+.spec-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;
+  transition:opacity 0.2s;
+}
+.spec-card:hover::before{opacity:1;}
+.spec-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:'Rajdhani',sans-serif;font-weight:600;}
+.spec-val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--white);}
+.spec-unit{font-size:12px;color:var(--accent);margin-left:3px;}
+
+/* ── SOFTWARE CARD ── */
+.sw-card{
+  background:linear-gradient(135deg,rgba(10,20,45,0.9),rgba(13,21,38,0.95));
+  border:1px solid rgba(46,156,255,0.25);border-radius:16px;padding:28px;
+  margin-bottom:28px;animation:fadeUp 0.5s 0.4s ease both;position:relative;overflow:hidden;
+}
+.sw-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(0,212,255,0.08),transparent 70%);
+  border-radius:50%;
+}
+.sw-title{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--accent2);margin-bottom:6px;}
+.sw-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.sw-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:520px){.sw-features{grid-template-columns:1fr;}}
+.sw-feat{
+  display:flex;align-items:flex-start;gap:10px;
+  background:rgba(46,156,255,0.05);border:1px solid rgba(46,156,255,0.1);
+  border-radius:10px;padding:12px;
+}
+.sw-feat-icon{font-size:16px;min-width:22px;}
+.sw-feat-text{font-size:13px;color:var(--white);line-height:1.5;}
+.sw-feat-text b{color:var(--accent2);font-weight:500;}
+
+/* ── USES LIST ── */
+.uses-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;
+  margin-bottom:28px;animation:fadeUp 0.5s 0.45s ease both;
+}
+.use-item{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  font-size:14px;color:var(--white);
+  transition:border-color 0.2s;
+}
+.use-item:hover{border-color:rgba(46,156,255,0.3);}
+.use-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;}
+
+/* ── WHO IS THIS FOR ── */
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:28px;animation:fadeUp 0.5s 0.5s ease both;}
+.who-card{
+  background:var(--card2);border:1px solid var(--border);border-radius:12px;
+  padding:18px;text-align:center;
+}
+.who-emoji{font-size:28px;margin-bottom:8px;}
+.who-label{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--accent);letter-spacing:1px;text-transform:uppercase;}
+.who-desc{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
+
+/* ── CONTACT STRIP ── */
+.contact-strip{
+  background:linear-gradient(135deg,rgba(46,156,255,0.12),rgba(0,212,255,0.06));
+  border:1px solid rgba(46,156,255,0.25);border-radius:14px;
+  padding:24px;text-align:center;animation:fadeUp 0.5s 0.55s ease both;
+}
+.contact-strip h3{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.contact-strip p{font-size:14px;color:var(--muted);}
+.contact-strip .price-tag-big{
+  display:inline-block;margin-top:16px;
+  font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--gold);
+}
+
+/* ── FOOTER ── */
+footer{text-align:center;margin-top:48px;font-size:12px;color:rgba(139,163,192,0.5);letter-spacing:1px;}
+
+/* ── SIMPLIFIED BOX ── */
+.simple-box{
+  background:var(--card2);border:1px solid var(--gold);border-radius:14px;
+  padding:24px 28px;margin-bottom:36px;animation:fadeUp 0.5s 0.15s ease both;
+}
+.simple-box .stag{
+  display:inline-block;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+  background:rgba(245,197,66,0.1);border:1px solid rgba(245,197,66,0.25);
+  padding:3px 10px;border-radius:20px;margin-bottom:14px;
+}
+.simple-box .s-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:10px;}
+.simple-box .s-body{font-size:14px;color:var(--muted);line-height:1.8;}
+.simple-box .s-body b{color:var(--white);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrap">
+
+  <!-- BADGES -->
+  <div class="badge-row">
+    <span class="badge badge-new">🔵 Brand New / Sealed</span>
+    <span class="badge badge-ex">⚡ Exclusive Bundle</span>
+    <span class="badge badge-sw">💻 Custom Software Included</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Circuit &amp; Spark — Electronics</div>
+    <h1 class="hero-title">Digispark <span>ATtiny85</span><br>USB Microcontroller</h1>
+    <p class="hero-sub">Brand new sealed board with pins — plus exclusively bundled custom-built converter software. The smallest, most capable USB board you can buy at this price.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SIMPLIFIED FB AD -->
+  <div class="simple-box">
+    <div class="stag">📋 Quick Facebook Marketplace Version</div>
+    <div class="s-title">🔵 Digispark ATtiny85 — Brand New | USB Micro Controller + FREE Custom Software</div>
+    <div class="s-body">
+      <b>Tiny board. Massive potential.</b> The Digispark ATtiny85 plugs directly into any USB port and works just like a mini Arduino — no cables needed. Perfect for automation, macros, DIY gadgets, LED projects, and more.<br><br>
+      ✅ Brand new &amp; sealed<br>
+      ✅ Header pins included<br>
+      ✅ Arduino IDE compatible — beginner friendly<br>
+      ✅ <b>Includes exclusive custom-built converter software</b> — converts Rubber Ducky-style scripts into ready-to-upload Arduino code for this exact board. Live validator, auto-fix, OS targeting &amp; one-click .INO download included.<br><br>
+      💰 <b>$10 each — or 2 for $15!</b> Great deal for the board alone, the software makes it exceptional.<br>
+      📬 Message me with any questions — fast replies!
+    </div>
+  </div>
+
+  <!-- PRICE -->
+  <div class="price-strip">
+    <div>
+      <div class="price-main">$10 <span style="font-size:18px;color:var(--accent2)">each</span></div>
+      <div class="price-range">Each — or grab 2 for $15 🔥</div>
+    </div>
+    <div class="price-tags">
+      <span class="ptag">📍 Local Pickup</span>
+      <span class="ptag">📦 Brand New</span>
+      <span class="ptag">⚡ Fast Reply</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- INCLUDED -->
+  <div class="included">
+    <div class="sec-head">What's Included</div>
+    <div class="inc-item">
+      <div class="inc-icon">🔲</div>
+      <div>
+        <div class="inc-name">Digispark ATtiny85 Microcontroller Board</div>
+        <div class="inc-note">Brand new, sealed — never programmed or used</div>
+      </div>
+    </div>
+    <div class="inc-item">
+      <div class="inc-icon">📌</div>
+      <div>
+        <div class="inc-name">Header Pins</div>
+        <div class="inc-note">Unsoldered — solder for breadboard use or leave off for a compact low-profile build</div>
+      </div>
+    </div>
+    <div class="inc-item">
+      <div class="inc-icon">💻</div>
+      <div>
+        <div class="inc-name">Custom Converter Software (Exclusive)</div>
+        <div class="inc-note">Proprietary web-based tool — converts Rubber Ducky scripts to Arduino code for this board. Built specifically for the Digispark ATtiny85.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPECS -->
+  <div class="sec-head" style="animation:fadeUp 0.5s 0.35s ease both">Board Specifications</div>
+  <div class="specs-grid">
+    <div class="spec-card"><div class="spec-label">Chip</div><div class="spec-val" style="font-size:16px">ATtiny85</div></div>
+    <div class="spec-card"><div class="spec-label">Clock Speed</div><div class="spec-val">16.5<span class="spec-unit">MHz</span></div></div>
+    <div class="spec-card"><div class="spec-label">Flash Memory</div><div class="spec-val">6<span class="spec-unit">KB</span></div></div>
+    <div class="spec-card"><div class="spec-label">RAM</div><div class="spec-val">512<span class="spec-unit">B</span></div></div>
+    <div class="spec-card"><div class="spec-label">I/O Pins</div><div class="spec-val">6</div></div>
+    <div class="spec-card"><div class="spec-label">PWM Pins</div><div class="spec-val">3</div></div>
+    <div class="spec-card"><div class="spec-label">Analog Pins</div><div class="spec-val">4</div></div>
+    <div class="spec-card"><div class="spec-label">Operating Voltage</div><div class="spec-val">5<span class="spec-unit">V</span></div></div>
+    <div class="spec-card"><div class="spec-label">VIN Range</div><div class="spec-val" style="font-size:15px">3.5–16<span class="spec-unit">V</span></div></div>
+    <div class="spec-card"><div class="spec-label">Board Size</div><div class="spec-val" style="font-size:14px">25×18<span class="spec-unit">mm</span></div></div>
+    <div class="spec-card"><div class="spec-label">Onboard LED</div><div class="spec-val" style="font-size:15px">Pin 1</div></div>
+    <div class="spec-card"><div class="spec-label">Built-in USB</div><div class="spec-val" style="font-size:14px;color:var(--accent)">Direct ✓</div></div>
+  </div>
+
+  <!-- SOFTWARE -->
+  <div class="sw-card">
+    <div class="sec-head">Exclusive Software Bundle</div>
+    <div class="sw-title">Circuit &amp; Spark — Ducky→Arduino Converter</div>
+    <div class="sw-sub">A custom-built web tool made specifically for this board. No other listing includes this.</div>
+    <div class="sw-features">
+      <div class="sw-feat"><div class="sw-feat-icon">🔄</div><div class="sw-feat-text"><b>Script Converter</b> — Rubber Ducky scripts converted to fully compatible Arduino .ino code in seconds</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">✅</div><div class="sw-feat-text"><b>Live Validator</b> — flags script errors in real time as you type</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">🔧</div><div class="sw-feat-text"><b>Auto-Fix Engine</b> — detects &amp; corrects common syntax mistakes automatically</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">🖥️</div><div class="sw-feat-text"><b>OS Targeting</b> — output optimised for Windows, Mac, Linux or All OS</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">📁</div><div class="sw-feat-text"><b>Project Manager</b> — save, load, import &amp; export multiple scripts as project files</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">📝</div><div class="sw-feat-text"><b>Code Notes</b> — embed title, author, version &amp; description into every generated file automatically</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">⬇️</div><div class="sw-feat-text"><b>One-Click Download</b> — .ino file ready to open straight in Arduino IDE</div></div>
+      <div class="sw-feat"><div class="sw-feat-icon">🟦</div><div class="sw-feat-text"><b>Compact Mode</b> — compresses string output for tight memory builds</div></div>
+    </div>
+  </div>
+
+  <!-- USES -->
+  <div class="sec-head" style="animation:fadeUp 0.5s 0.45s ease both">What Can You Build?</div>
+  <div class="uses-grid">
+    <div class="use-item"><div class="use-dot"></div>USB keyboard/mouse emulator</div>
+    <div class="use-item"><div class="use-dot"></div>Automation &amp; macro scripting</div>
+    <div class="use-item"><div class="use-dot"></div>LED light controllers</div>
+    <div class="use-item"><div class="use-dot"></div>Sensor readers (temp, light, motion)</div>
+    <div class="use-item"><div class="use-dot"></div>Home automation triggers</div>
+    <div class="use-item"><div class="use-dot"></div>Compact wearable gadgets</div>
+    <div class="use-item"><div class="use-dot"></div>IoT prototyping on a budget</div>
+    <div class="use-item"><div class="use-dot"></div>Learn coding &amp; electronics</div>
+  </div>
+
+  <!-- WHO -->
+  <div class="sec-head" style="animation:fadeUp 0.5s 0.5s ease both">Who Is This For?</div>
+  <div class="who-grid">
+    <div class="who-card"><div class="who-emoji">🌱</div><div class="who-label">Beginners</div><div class="who-desc">No experience needed. Huge online community &amp; free tutorials everywhere.</div></div>
+    <div class="who-card"><div class="who-emoji">🔨</div><div class="who-label">Makers</div><div class="who-desc">Smallest programmable USB board available — build anything.</div></div>
+    <div class="who-card"><div class="who-emoji">🎓</div><div class="who-label">Students</div><div class="who-desc">Perfect for school projects, coursework and hands-on learning.</div></div>
+    <div class="who-card"><div class="who-emoji">💻</div><div class="who-label">Developers</div><div class="who-desc">Fast prototyping, USB HID scripting, custom automation tools.</div></div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="contact-strip">
+    <h3>Ready to grab one?</h3>
+    <p>Brand new, sealed, ships fast — message me anytime. Quick replies guaranteed.</p>
+    <div class="price-tag-big">$10 each &nbsp;<span style="font-size:20px;color:var(--accent2);font-family:'DM Sans'">or 2 for $15</span></div><br>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted);">📍 Local Pickup &nbsp;|&nbsp; 📬 Message for details &nbsp;|&nbsp; ⚡ Fast response</p>
+  </div>
+
+</div>
+
+<footer>© 2026 Circuit &amp; Spark — All rights reserved</footer>
+
+</body>
+</html>
